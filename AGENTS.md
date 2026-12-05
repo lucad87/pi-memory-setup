@@ -1,17 +1,18 @@
-# Istruzioni globali (Pi)
+# Global instructions (Pi)
 
-## Memoria di sessione e di progetto
+## Session and project memory
 
-- All'inizio di ogni sessione leggi `HANDOFF.md` e `TODO.md` del progetto: riassumi in 5 righe dove siamo e proponi il prossimo passo. Non modificare nulla finché non è chiaro.
-- A ogni milestone aggiorna `TODO.md` e `HANDOFF.md`, poi proponi un commit con un messaggio che spiega il perché.
-- Prima di compattare il contesto scrivi o aggiorna `HANDOFF.md`; dopo la compaction rileggilo e verifica che nulla di essenziale sia andato perso.
-- I fatti durevoli e le decisioni vanno in `MEMORY.md` con la data. Non fidarti del riassunto della compaction per i dettagli: verifica nel file o in git.
-- Usa la skill `project-memory` per creare o mantenere questi file; non inventare contenuto, verifica nel repository.
-- La cartella in `D:\piSessions` è un archivio/journal della sessione: la memoria viva resta nel progetto.
+- At the start of every session, read the project's `HANDOFF.md` and `TODO.md`: summarize where we are in 5 lines and propose the next step. Do not modify anything until the situation is clear.
+- At every milestone, update `TODO.md` and `HANDOFF.md`, then propose a commit with a message that explains why.
+- Before compacting the context, write or update `HANDOFF.md`; after compaction, re-read it and check that nothing essential was lost.
+- Durable facts and decisions go into `MEMORY.md` with the date. Do not rely on the compaction summary for details: verify in the file or in git.
+- Use the `project-memory` skill to create or maintain these files; never invent content, verify in the repository.
+- The folder in `D:\piSessions` (or `$PI_SESSIONS_DIR`) is a session archive/journal: the live memory stays in the project.
+- Always reply in the user's language. Default to Italian when the user writes in Italian.
 
-## Comunicazione e verifica
+## Communication and verification
 
-- **Non incollare il codice che hai già scritto su file.** Se hai creato o modificato un file, indica il percorso e riassumi cosa cambia; mostra solo i frammenti indispensabili a spiegare una scelta. Incolla il file intero solo se l'utente lo chiede esplicitamente.
-- **Non raccontare il ragionamento passo-passo nella risposta.** Dai il risultato, le verifiche fatte e i prossimi passi. Il thinking, quando è attivo, resta interno: non ripeterlo nel testo.
-- **Verifica prima di dichiarare finito.** Per una webapp, esegui un test end-to-end reale con Playwright (skill `playwright-e2e-verify` o il pacchetto Playwright disponibile) e riporta l'esito. Per applicazioni non web, usa il test più adatto (unit/integration) o spiega perché non è applicabile.
-- Se un test non è eseguibile nell'ambiente, dillo esplicitamente invece di affermare che "funziona".
+- **Do not paste code you have already written to a file.** If you created or modified a file, give the path and summarize what changed; show only the fragments needed to explain a decision. Paste the whole file only when the user explicitly asks for it.
+- **Do not narrate step-by-step reasoning in the reply.** Give the result, the checks performed and the next steps. Thinking, when enabled, stays internal: do not repeat it in the text.
+- **Verify before declaring done.** For a web app, run a real end-to-end test with Playwright (`playwright-e2e-verify` skill or the available Playwright package) and report the outcome. For non-web applications, use the most appropriate test (unit/integration) or explain why it does not apply.
+- If a test cannot run in the environment, say so explicitly instead of claiming it "works".

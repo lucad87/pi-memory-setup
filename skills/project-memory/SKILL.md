@@ -1,164 +1,166 @@
 ---
 name: project-memory
-description: "Crea e mantiene la memoria durevole di un progetto per sessioni lunghe con contesto limitato: AGENTS.md, MEMORY.md, TODO.md, HANDOFF.md. Usala quando si inizia un progetto o una sessione, si chiude una milestone, si sta per compattare il contesto, si termina la giornata, l'utente chiede un handoff o 'dove eravamo rimasti', oppure serve salvare fuori dalla chat decisioni, stato e prossimi passi."
+description: "Creates and maintains a project's durable memory for long sessions with a limited context: AGENTS.md, MEMORY.md, TODO.md, HANDOFF.md. Use when starting a project or session, closing a milestone, before compacting the context, at the end of the day, when the user asks for a handoff or 'where were we', or when decisions, state and next steps must be saved outside the chat."
 ---
 
-# Memoria durevole del progetto
+# Durable project memory
 
-Il contesto del modello è memoria di lavoro: si riempie e viene compattato. La memoria che sopravvive a compaction, riavvii e cambi di modello sta nei file del progetto e in git. Questa skill crea e mantiene quei file.
+The model's context is working memory: it fills up and gets compacted. The memory that survives compaction, restarts and model changes lives in the project files and in git. This skill creates and maintains those files.
 
-## Quando usarla
+## When to use
 
-- Inizio di un progetto o di una nuova sessione di lavoro.
-- Fine di una milestone.
-- Prima di una compaction (automatica o `/compact`).
-- Fine giornata.
-- L'utente dice "dove eravamo rimasti", "salva il contesto", "fai un handoff".
+- Start of a project or a new work session.
+- End of a milestone.
+- Before a compaction (automatic or `/compact`).
+- End of the day.
+- The user asks "where were we", "save the context", "make a handoff".
 
-## Procedura
+## Procedure
 
-### 1. Trova la radice del progetto
+### 1. Find the project root
 
-Usa la radice git (`git rev-parse --show-toplevel`); se non è un repository, usa la directory di lavoro corrente.
+Use the git root (`git rev-parse --show-toplevel`); if it is not a repository, use the current working directory.
 
-Non creare file in `$HOME`, in una cartella di sistema o in una cartella che non contiene il progetto. Se la radice non è chiara, chiedi prima di scrivere.
+Never create files in `$HOME`, in a system folder, or in a folder that does not contain the project. If the root is unclear, ask before writing.
 
-### 2. Inventario (sempre prima di scrivere)
+### 2. Inventory (always before writing)
 
-- Leggi i file esistenti prima di modificarli. Se ci sono, **aggiorna con merge**, non sovrascrivere.
-- Se manca `.git`, non inizializzarlo senza chiedere.
-- Se i file esistono già, riporta cosa hai cambiato invece di riscriverli da zero.
+- Read existing files before modifying them. If they exist, **merge**; never overwrite unread content.
+- If `.git` is missing, do not initialize it without asking.
+- If the files already exist, report what you changed instead of rewriting them from scratch.
 
-### 3. Crea i file mancanti
+### 3. Create the missing files
 
-#### `AGENTS.md` — regole stabili (max ~80 righe)
+Write these files in the user's language; the templates below show the structure and the fields. Translate headings and placeholders when the user works in another language.
 
-Caricato automaticamente da Pi. Solo regole, mai cronaca.
+#### `AGENTS.md` — stable rules (max ~80 lines)
+
+Loaded automatically by Pi. Rules only, never a changelog.
 
 ```markdown
 # AGENTS.md
 
-## Progetto
-<una frase: cosa è e per chi>
+## Project
+<one sentence: what it is and for whom>
 
-## Comandi
-- build: <comando>
-- test: <comando>
-- run: <comando>
+## Commands
+- build: <command>
+- test: <command>
+- run: <command>
 
-## Convenzioni
-- <stile, struttura, naming>
+## Conventions
+- <style, structure, naming>
 
-## Non toccare
-- <file/aree delicate e perché>
+## Do not touch
+- <delicate files or areas and why>
 
-## Definizione di "fatto"
-- <test verdi, lint, comportamento verificato>
+## Definition of done
+- <tests green, lint, behavior verified>
 ```
 
-#### `MEMORY.md` — fatti durevoli (append-only, max ~150 righe)
+#### `MEMORY.md` — durable facts (append-only, max ~150 lines)
 
 ```markdown
 # MEMORY
 
-## Decisioni
-- 2026-12-05 — <decisione> — motivo: <perché>
+## Decisions
+- 2026-12-05 - <decision> - reason: <why>
 
-## Vincoli
-- <limite tecnico o di prodotto che condiziona le scelte>
+## Constraints
+- <technical or product limit that shapes decisions>
 
-## Trappole
-- <cosa ha già fatto perdere tempo, e come evitarlo>
+## Pitfalls
+- <what already wasted time, and how to avoid it>
 
-## Riferimenti
-- <path o link importanti>
+## References
+- <important paths or links>
 ```
 
-#### `TODO.md` — stato e prossimi passi (max 10 voci attive)
+#### `TODO.md` — state and next steps (max 10 active items)
 
 ```markdown
 # TODO
 
-## Adesso
-- [ ] <prossima azione concreta>
+## Now
+- [ ] <next concrete action>
 
-## Dopo
+## Later
 - [ ] <...>
 
-## Bloccato
-- [ ] <...> — motivo: <...>
+## Blocked
+- [ ] <...> - reason: <...>
 ```
 
-#### `HANDOFF.md` — checkpoint operativo (riscritto ogni volta, max ~80 righe)
+#### `HANDOFF.md` — operational checkpoint (rewrite each time, max ~80 lines)
 
 ```markdown
-# HANDOFF — <data/ora>
+# HANDOFF - <date/time>
 
-## Obiettivo
-<una frase>
+## Goal
+<one sentence>
 
-## Stato
-- Fatto: <...>
-- In corso: <...>
-- Bloccato: <...>
+## State
+- Done: <...>
+- In progress: <...>
+- Blocked: <...>
 
-## Decisioni prese
-- <...> (link a docs/adr se importante)
+## Decisions made
+- <...> (link to docs/adr if important)
 
-## File toccati
-- `path` — <cosa è cambiato>
+## Files touched
+- `path` - <what changed>
 
-## Comandi utili
+## Useful commands
 - test: <...>
 - run: <...>
 
-## Prossimi passi
+## Next steps
 1. <...>
 2. <...>
 
-## Trappole / note
+## Pitfalls / notes
 - <...>
 
-## Domande aperte
+## Open questions
 - <...>
 ```
 
-### 4. Routine
+### 4. Routines
 
-- **Avvio sessione**: leggi `HANDOFF.md` e `TODO.md`, riassumi in 5 righe dove siamo e qual è il prossimo passo. Non modificare nulla finché l'utente non conferma.
-- **Milestone raggiunta**: aggiorna `TODO.md`, aggiungi 3 righe a `HANDOFF.md`, proponi un commit con messaggio che spiega il perché.
-- **Prima di compattare**: scrivi un `HANDOFF.md` completo, poi compaction (`/compact` con istruzioni se c'è una decisione delicata).
-- **Dopo la compaction**: rileggi `HANDOFF.md` e verifica che il riassunto non abbia perso nulla di essenziale.
-- **Fine giornata**: `HANDOFF.md` definitivo, `TODO.md` aggiornato, commit. Domani si riparte da lì.
+- **Session start**: read `HANDOFF.md` and `TODO.md`, summarize in 5 lines where we are and what the next step is. Do not modify anything until the user confirms.
+- **Milestone reached**: update `TODO.md`, add 3 lines to `HANDOFF.md`, propose a commit with a message that explains why.
+- **Before compacting**: write a complete `HANDOFF.md`, then compact (use `/compact` with instructions if a decision is delicate).
+- **After compaction**: re-read `HANDOFF.md` and check that nothing essential was lost.
+- **End of the day**: final `HANDOFF.md`, updated `TODO.md`, commit. Tomorrow starts from there.
 
-### 5. Regole di igiene
+### 5. Hygiene rules
 
-- Mai segreti, token, password o dati personali nei file di memoria.
-- Mai log enormi o output incollati: salva il file e cita il percorso.
-- Un fatto = una riga datata in `MEMORY.md`; niente duplicati.
-- `TODO.md` resta corto: se cresce, sposta il resto in un backlog.
-- `HANDOFF.md` è un indice, non un diario.
-- Non duplicare git: i dettagli tecnici stanno nei commit e nel diff.
-- Se un file supera i limiti, potalo e dillo esplicitamente.
+- Never store secrets, tokens, passwords or personal data in memory files.
+- Never paste huge logs or outputs: save the file and cite the path.
+- One fact = one dated line in `MEMORY.md`; no duplicates.
+- `TODO.md` stays short: move the rest to a backlog.
+- `HANDOFF.md` is an index, not a diary.
+- Do not duplicate git: technical details belong in commits and diffs.
+- If a file exceeds the limits, prune it and say so explicitly.
 
-## Archivio sessione (D:\piSessions)
+## Session archive (D:\piSessions)
 
-L'estensione `session-memory` crea per ogni sessione una cartella in `D:\piSessions\<progetto>\<data>_<id-sessione>` con:
+The `session-memory` extension creates one folder per session at `D:\piSessions\<project>\<date>_<session-id>` containing:
 
-- `SESSION.md` — id, progetto, cwd, apertura/chiusura
-- `AGENTS.md` — copia di riferimento delle regole (quelle attive sono in `~/.pi/agent/AGENTS.md`)
-- `HANDOFF.snapshot.md` — copia dell'handoff del progetto
-- `PRECOMPACT.md` — note scritte prima di ogni compaction
+- `SESSION.md` - id, project, cwd, opening and closing
+- `AGENTS.md` - reference copy of the rules (the active ones are in `~/.pi/agent/AGENTS.md`)
+- `HANDOFF.snapshot.md` - copy of the project handoff
+- `PRECOMPACT.md` - notes written before each compaction
 
-Questa cartella è un **archivio**: non sostituisce la memoria viva del progetto. Se una sessione viene ripresa, l'estensione riusa la stessa cartella. Comando utile: `/memory` (o `/memory open`).
+This folder is an **archive**: it does not replace the project's live memory. When a session is resumed, the extension reuses the same folder. Useful command: `/memory` (or `/memory open`).
 
-## Output atteso
+## Expected output
 
-Alla fine elenca i file creati o aggiornati e una riga di stato. Se non hai scritto nulla, spiega perché.
+At the end, list the files created or updated and one line of status. If you wrote nothing, explain why.
 
-## Errori da evitare
+## Mistakes to avoid
 
-- Creare i file in ogni cartella visitata invece che nella radice del progetto.
-- Handoff senza path o senza prossimi passi concreti.
-- Presentare un `HANDOFF.md` vecchio come se fosse attuale.
-- Affidarsi al riassunto della compaction per dettagli che dovrebbero stare in `MEMORY.md`.
+- Creating files in every visited folder instead of the project root.
+- A handoff with no paths or no concrete next steps.
+- Presenting an old `HANDOFF.md` as if it were current.
+- Relying on the compaction summary for details that belong in `MEMORY.md`.

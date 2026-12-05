@@ -65,22 +65,22 @@ function writeIfMissing(p: string, content: string): void {
   if (!fs.existsSync(p)) fs.writeFileSync(p, content, "utf8");
 }
 
-const RULES = `- All'inizio della sessione leggi HANDOFF.md e TODO.md del progetto, riassumi in 5 righe dove siamo e proponi il prossimo passo.
-- A ogni milestone aggiorna TODO.md e HANDOFF.md, poi proponi un commit.
-- Prima di compattare il contesto scrivi o aggiorna HANDOFF.md; dopo la compaction rileggilo.
-- I fatti durevoli e le decisioni vanno in MEMORY.md con la data.
-- Usa la skill project-memory per creare o mantenere questi file.`;
+const RULES = `- At the start of the session, read the project's HANDOFF.md and TODO.md: summarize in 5 lines where we are and propose the next step.
+- At every milestone, update TODO.md and HANDOFF.md, then propose a commit.
+- Before compacting the context, write or update HANDOFF.md; after compaction, re-read it.
+- Durable facts and decisions go into MEMORY.md with the date.
+- Use the project-memory skill to create or maintain these files.`;
 
 function agentsReference(dir: string, root: string): string {
-  return `# AGENTS.md — riferimento sessione
+  return `# AGENTS.md - session reference
 
-Questo file e' una copia di riferimento della sessione.
-Le istruzioni attive sono in \`${path.join(AGENT_DIR, "AGENTS.md")}\` (globale) e vengono iniettate dall'estensione \`session-memory\`.
+This file is a reference copy for the session.
+The active instructions are in \`${path.join(AGENT_DIR, "AGENTS.md")}\` (global) and are injected by the \`session-memory\` extension.
 
-- cartella sessione: \`${dir}\`
-- progetto: \`${root}\`
+- session folder: \`${dir}\`
+- project: \`${root}\`
 
-## Regole
+## Rules
 
 ${RULES}
 `;
@@ -199,7 +199,7 @@ export default function (pi: ExtensionAPI) {
   pi.on("before_agent_start", async (event: any, _ctx) => {
     try {
       if (!state.dir) return;
-      const line = `Memoria di sessione: ${state.dir} (archivio). La memoria viva e' nel progetto: leggi HANDOFF.md e TODO.md, aggiornali a ogni milestone, usa la skill project-memory.`;
+      const line = `Session memory: ${state.dir} (archive). The live memory is in the project: read HANDOFF.md and TODO.md, update them at every milestone, use the project-memory skill.`;
 
       const opts = event?.systemPromptOptions;
       if (opts && Array.isArray(opts.promptGuidelines)) {
@@ -212,7 +212,7 @@ export default function (pi: ExtensionAPI) {
           message: {
             customType: "session-memory",
             display: false,
-            content: `## Memoria di sessione\n\nCartella archivio: ${state.dir}\nProgetto: ${state.root}\n\n${RULES}\n\nNon inventare contenuto: verifica nel repository. La cartella di sessione non sostituisce la memoria del progetto.`,
+            content: `## Session memory\n\nArchive folder: ${state.dir}\nProject: ${state.root}\n\n${RULES}\n\nDo not invent content: verify in the repository. The session folder does not replace the project memory.`,
           },
         };
       }
