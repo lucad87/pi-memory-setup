@@ -147,7 +147,7 @@ Loaded automatically by Pi. Rules only, never a changelog.
 
 ## Session archive (D:\piSessions)
 
-The `session-memory` extension creates one folder per session at `D:\piSessions\<project>\<date>_<session-id>` containing:
+The `session-memory` extension creates one folder per **project** session at `D:\piSessions\<project>\<date>_<session-id>`, and only when the first message is sent (not at startup). Sessions opened outside a project (home folder, Desktop, Downloads, drive root) are not archived. The folder contains:
 
 - `SESSION.md` - id, project, cwd, opening and closing
 - `AGENTS.md` - reference copy of the rules (the active ones are in `~/.pi/agent/AGENTS.md`)

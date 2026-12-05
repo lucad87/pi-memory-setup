@@ -27,6 +27,8 @@ type State = {
   sessionFile?: string;
   injected?: boolean;
   noProject?: boolean;
+  prepared?: boolean;
+  reason?: string;
 };
 
 const state: State = {};
@@ -149,7 +151,16 @@ function prepare(ctx: any, reason: string): void {
   const cwd: string = ctx?.cwd ?? process.cwd();
   const root = projectRoot(cwd);
   const noProject = isNoProject(cwd);
-  const project = noProject ? "_no-project" : slug(path.basename(root));
+
+  if (noProject) {
+    state.dir = undefined;
+    state.root = root;
+    state.sessionFile = sf;
+    state.noProject = true;
+    return;
+  }
+
+  const project = slug(path.basename(root));
   const projectDir = path.join(ROOT, project);
   fs.mkdirSync(projectDir, { recursive: true });
 
@@ -196,24 +207,28 @@ function prepare(ctx: any, reason: string): void {
 }
 
 export default function (pi: ExtensionAPI) {
-  pi.on("session_start", async (event, ctx) => {
+  pi.on("session_start", async (event, _ctx) => {
     try {
-      prepare(ctx, event.reason);
-      if (state.dir) {
-        try {
-          ctx.ui.notify(`Memoria sessione: ${state.dir}`, "info");
-        } catch {
-          // modalita' non interattiva
-        }
-      }
+      // Nessun I/O all'avvio: la cartella nasce al primo messaggio.
+      state.dir = undefined;
+      state.root = undefined;
+      state.sessionFile = undefined;
+      state.injected = false;
+      state.noProject = false;
+      state.prepared = false;
+      state.reason = event.reason;
     } catch {
       // non bloccare mai l'avvio di Pi
     }
   });
 
-  pi.on("before_agent_start", async (event: any, _ctx) => {
+  pi.on("before_agent_start", async (event: any, ctx) => {
     try {
-      if (!state.dir) return;
+      if (!state.prepared) {
+        prepare(ctx, state.reason ?? "run");
+        state.prepared = true;
+      }
+      if (!state.dir && !state.noProject) return;
       const line = state.noProject
         ? `No project detected: the working directory (${state.root}) is not a project. Do not look for HANDOFF.md, TODO.md or MEMORY.md here. Tell the user no project is open and ask which project to work on (or to change directory).`
         : `Session memory: ${state.dir} (archive). The live memory is in the project: read HANDOFF.md and TODO.md, update them at every milestone, use the project-memory skill.`;
@@ -226,7 +241,7 @@ export default function (pi: ExtensionAPI) {
       if (!state.injected) {
         state.injected = true;
         const content = state.noProject
-          ? `## Session memory\n\nNo project detected (cwd: ${state.root}). Archive folder: ${state.dir}\n\nDo not look for HANDOFF.md, TODO.md or MEMORY.md in the working directory. Tell the user no project is open and ask which project to work on, or to change directory. Once in a project, use the project-memory skill.`
+          ? `## Session memory\n\nNo project detected (cwd: ${state.root}). No archive folder is created for sessions outside a project.\n\nDo not look for HANDOFF.md, TODO.md or MEMORY.md in the working directory. Tell the user no project is open and ask which project to work on, or to change directory. Once in a project, use the project-memory skill.`
           : `## Session memory\n\nArchive folder: ${state.dir}\nProject: ${state.root}\n\n${RULES}\n\nDo not invent content: verify in the repository. The session folder does not replace the project memory.`;
         return {
           message: {
@@ -241,8 +256,12 @@ export default function (pi: ExtensionAPI) {
     }
   });
 
-  pi.on("session_before_compact", async (event: any, _ctx) => {
+  pi.on("session_before_compact", async (event: any, ctx) => {
     try {
+      if (!state.prepared) {
+        prepare(ctx, "compact");
+        state.prepared = true;
+      }
       if (!state.dir) return;
       const tokens = event?.preparation?.tokensBefore ?? "?";
       fs.appendFileSync(
@@ -271,7 +290,7 @@ export default function (pi: ExtensionAPI) {
     handler: async (args, ctx) => {
       if (!state.dir) {
         try {
-          ctx.ui.notify("Nessuna cartella di memoria per questa sessione", "warn");
+          ctx.ui.notify("Nessun archivio: sessione senza progetto o senza messaggi", "warn");
         } catch {
           // ignora
         }
