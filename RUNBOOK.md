@@ -1,4 +1,4 @@
-# RUNBOOK — installazione per un agente AI
+﻿# RUNBOOK — installazione per un agente AI
 
 Istruzioni per un agente che deve configurare Pi su un PC nuovo partendo da questo repository. Segui i passi in ordine, verifica ogni esito, non improvvisare.
 

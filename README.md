@@ -1,4 +1,4 @@
-# Pi memory setup
+﻿# Pi memory setup
 
 Setup portabile per [Pi](https://pi.dev) che dà all'agente una **memoria durevole di progetto** e un **archivio per sessione**, così le sessioni lunghe sopravvivono alla compaction del contesto anche con un modello locale a 32K/64K.
 
