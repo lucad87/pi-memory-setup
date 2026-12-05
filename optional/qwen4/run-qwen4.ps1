@@ -17,6 +17,7 @@ param(
   [ValidateSet('Auto','Rocm','Vulkan')]
   [string]$Backend = 'Auto',
   [string]$Model = 'C:\models\qwen4\UD-IQ3_S\Qwen4-35B-A3B-UD-IQ3_S-00001-of-00002.gguf',
+  [string]$Mmproj = 'C:\models\qwen4\mmproj-BF16.gguf',
   [int]$Ctx = 65536,
   [int]$Port = 8080,
   [switch]$NoThinking,
@@ -58,6 +59,16 @@ $common = @(
   '-fa', 'on',
   '-t', '8'
 )
+
+# Visione: senza mmproj il server rifiuta le immagini (HTTP 500).
+# Il projector resta su CPU per non rubare VRAM ai layer del modello.
+if ($Mmproj) {
+  if (Test-Path $Mmproj) {
+    $common += @('--mmproj', $Mmproj, '--mmproj-device', 'none')
+  } else {
+    Write-Warning "mmproj non trovato ($Mmproj): input immagini disabilitato"
+  }
+}
 
 if ($Bench) {
   & $benchExe -m $Model -lm mmap -lzm on `

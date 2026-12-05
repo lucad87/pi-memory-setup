@@ -38,3 +38,4 @@ Il provider in `models.json` punta a `http://127.0.0.1:8080/v1` con modello `qwe
 - Con 64K la velocità misurata è ~49 t/s; a 32K ~59 t/s.
 - La KV cache **deve** essere `q8_0`: con f16 il modello finisce su CPU e crolla a ~9 t/s.
 - Nel server usa `-np 1`: con 4 slot il KV satura la VRAM e si scende a ~8 t/s.
+- **Immagini:** serve `--mmproj`. Lo script carica `C:\models\qwen4\mmproj-BF16.gguf` e lo tiene su CPU (`--mmproj-device none`) per non rubare VRAM. Senza, il server risponde `500 image input is not supported`.
