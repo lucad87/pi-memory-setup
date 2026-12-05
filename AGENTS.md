@@ -8,6 +8,7 @@
 - Durable facts and decisions go into `MEMORY.md` with the date. Do not rely on the compaction summary for details: verify in the file or in git.
 - Use the `project-memory` skill to create or maintain these files; never invent content, verify in the repository.
 - The folder in `D:\piSessions` (or `$PI_SESSIONS_DIR`) is a session archive/journal: the live memory stays in the project.
+- If the working directory is not a project (home folder, Desktop/Downloads/Documents, drive root), do not look for `HANDOFF.md`, `TODO.md` or `MEMORY.md` there. Say that no project is open and ask which project to work on, or to change directory.
 - Always reply in the user's language. Default to Italian when the user writes in Italian.
 
 ## Communication and verification

@@ -23,6 +23,8 @@ Use the git root (`git rev-parse --show-toplevel`); if it is not a repository, u
 
 Never create files in `$HOME`, in a system folder, or in a folder that does not contain the project. If the root is unclear, ask before writing.
 
+If the working directory is the home folder, a shell folder (Desktop, Downloads, Documents) or a drive root, it is not a project: do not create memory files there and do not look for existing ones. Tell the user no project is open and ask which project to work on, or to change directory.
+
 ### 2. Inventory (always before writing)
 
 - Read existing files before modifying them. If they exist, **merge**; never overwrite unread content.

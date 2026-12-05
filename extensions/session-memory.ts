@@ -10,11 +10,23 @@ const ROOT =
 
 const AGENT_DIR = process.env.PI_CODING_AGENT_DIR || path.join(os.homedir(), ".pi", "agent");
 
+const HOME = path.resolve(os.homedir());
+const SHELL_DIRS = ["Desktop", "Documents", "Downloads", "Music", "Pictures", "Videos"].map((d) => path.join(HOME, d));
+
+function isNoProject(cwd: string): boolean {
+  const p = path.resolve(cwd);
+  if (p === HOME) return true;
+  if (SHELL_DIRS.includes(p)) return true;
+  if (/^[a-zA-Z]:\\?$/.test(p)) return true;
+  return false;
+}
+
 type State = {
   dir?: string;
   root?: string;
   sessionFile?: string;
   injected?: boolean;
+  noProject?: boolean;
 };
 
 const state: State = {};
@@ -86,12 +98,13 @@ ${RULES}
 `;
 }
 
-function sessionMd(sessionFile: string, id: string, root: string, cwd: string, reason: string): string {
+function sessionMd(sessionFile: string, id: string, root: string, cwd: string, reason: string, noProject = false): string {
+  const project = noProject ? `(nessuno - cwd: ${cwd})` : root;
   return `# SESSION - ${localDate()}
 
 - id: ${id}
 - file: ${sessionFile}
-- progetto: ${root}
+- progetto: ${project}
 - cwd: ${cwd}
 - aperta: ${localStamp()}
 - motivo: ${reason}
@@ -135,7 +148,8 @@ function prepare(ctx: any, reason: string): void {
   }
   const cwd: string = ctx?.cwd ?? process.cwd();
   const root = projectRoot(cwd);
-  const project = slug(path.basename(root));
+  const noProject = isNoProject(cwd);
+  const project = noProject ? "_no-project" : slug(path.basename(root));
   const projectDir = path.join(ROOT, project);
   fs.mkdirSync(projectDir, { recursive: true });
 
@@ -162,8 +176,9 @@ function prepare(ctx: any, reason: string): void {
   state.root = root;
   state.sessionFile = sf;
   state.injected = false;
+  state.noProject = noProject;
 
-  writeIfMissing(path.join(dir, "SESSION.md"), sessionMd(sf, id, root, cwd, reason));
+  writeIfMissing(path.join(dir, "SESSION.md"), sessionMd(sf, id, root, cwd, reason, noProject));
   writeIfMissing(path.join(dir, "AGENTS.md"), agentsReference(dir, root));
 
   if ((reason === "startup" || reason === "new" || reason === "fork") && !fs.existsSync(path.join(dir, "HANDOFF.snapshot.md"))) {
@@ -199,7 +214,9 @@ export default function (pi: ExtensionAPI) {
   pi.on("before_agent_start", async (event: any, _ctx) => {
     try {
       if (!state.dir) return;
-      const line = `Session memory: ${state.dir} (archive). The live memory is in the project: read HANDOFF.md and TODO.md, update them at every milestone, use the project-memory skill.`;
+      const line = state.noProject
+        ? `No project detected: the working directory (${state.root}) is not a project. Do not look for HANDOFF.md, TODO.md or MEMORY.md here. Tell the user no project is open and ask which project to work on (or to change directory).`
+        : `Session memory: ${state.dir} (archive). The live memory is in the project: read HANDOFF.md and TODO.md, update them at every milestone, use the project-memory skill.`;
 
       const opts = event?.systemPromptOptions;
       if (opts && Array.isArray(opts.promptGuidelines)) {
@@ -208,11 +225,14 @@ export default function (pi: ExtensionAPI) {
 
       if (!state.injected) {
         state.injected = true;
+        const content = state.noProject
+          ? `## Session memory\n\nNo project detected (cwd: ${state.root}). Archive folder: ${state.dir}\n\nDo not look for HANDOFF.md, TODO.md or MEMORY.md in the working directory. Tell the user no project is open and ask which project to work on, or to change directory. Once in a project, use the project-memory skill.`
+          : `## Session memory\n\nArchive folder: ${state.dir}\nProject: ${state.root}\n\n${RULES}\n\nDo not invent content: verify in the repository. The session folder does not replace the project memory.`;
         return {
           message: {
             customType: "session-memory",
             display: false,
-            content: `## Session memory\n\nArchive folder: ${state.dir}\nProject: ${state.root}\n\n${RULES}\n\nDo not invent content: verify in the repository. The session folder does not replace the project memory.`,
+            content,
           },
         };
       }
