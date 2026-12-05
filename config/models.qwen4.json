@@ -1,0 +1,35 @@
+{
+  "providers": {
+    "qwen4": {
+      "name": "Qwen4 35B A3B (local)",
+      "baseUrl": "http://127.0.0.1:8080/v1",
+      "api": "openai-completions",
+      "apiKey": "local",
+      "authHeader": false,
+      "models": [
+        {
+          "id": "qwen4-35b-a3b",
+          "name": "Qwen4-35B-A3B (IQ3_S, Vulkan/ROCm)",
+          "reasoning": true,
+          "input": [
+            "text",
+            "image"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 65536,
+          "maxTokens": 16384,
+          "compat": {
+            "supportsReasoningEffort": false,
+            "maxTokensField": "max_tokens",
+            "supportsUsageInStreaming": true
+          }
+        }
+      ]
+    }
+  }
+}

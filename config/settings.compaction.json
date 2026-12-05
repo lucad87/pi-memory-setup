@@ -1,0 +1,13 @@
+{
+  "compaction": {
+    "enabled": true,
+    "reserveTokens": 16384,
+    "keepRecentTokens": 20000,
+    "modelOverrides": {
+      "qwen4/qwen4-35b-a3b": {
+        "reserveTokens": 16384,
+        "keepRecentTokens": 24000
+      }
+    }
+  }
+}
