@@ -64,7 +64,7 @@ Get-Content "$HOME\.pi\agent\settings.json" -Raw | ConvertFrom-Json | Out-Null; 
 Get-Content "$HOME\.pi\agent\models.json" -Raw  | ConvertFrom-Json | Out-Null; "models JSON ok"
 ```
 
-Controlla che `settings.json` contenga `compaction.enabled = true` e che `models.json` contenga `providers.qwen4`.
+Controlla che `settings.json` contenga `compaction.enabled = true` e `hideThinkingBlock = true`, e che `models.json` contenga `providers.qwen4`.
 
 ## 6. Smoke test
 

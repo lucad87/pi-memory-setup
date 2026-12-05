@@ -111,6 +111,12 @@ if (-not $SkipConfig) {
       } else {
         Write-Host "   compaction gia' presente: lasciata invariata"
       }
+      if (-not $o.PSObject.Properties["hideThinkingBlock"]) {
+        $o | Add-Member -NotePropertyName hideThinkingBlock -NotePropertyValue $true -Force
+        Write-Host "   hideThinkingBlock = true"
+      } else {
+        Write-Host "   hideThinkingBlock gia' presente: lasciato invariato"
+      }
     }
   } catch {
     Write-Warning "settings.json non aggiornato: $($_.Exception.Message)"

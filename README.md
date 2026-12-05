@@ -9,7 +9,7 @@ Setup portabile per [Pi](https://pi.dev) che dà all'agente una **memoria durevo
 | `~/.pi/agent/AGENTS.md` | istruzioni globali, sempre nel system prompt |
 | `~/.pi/agent/extensions/session-memory.ts` | estensione: archivia ogni sessione, inietta le regole, snapshot pre-compaction |
 | `~/.agents/skills/project-memory/SKILL.md` | skill con procedura e template dei file di memoria |
-| `~/.pi/agent/settings.json` | aggiunge `compaction` (se assente) |
+| `~/.pi/agent/settings.json` | aggiunge `compaction` e `hideThinkingBlock` (se assenti) |
 | `~/.pi/agent/models.json` | aggiunge il provider `qwen4` (se assente) |
 
 ## Requisiti
