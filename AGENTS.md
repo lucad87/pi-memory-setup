@@ -17,3 +17,4 @@
 - **Do not narrate step-by-step reasoning in the reply.** Give the result, the checks performed and the next steps. Thinking, when enabled, stays internal: do not repeat it in the text.
 - **Verify before declaring done.** For a web app, run a real end-to-end test with Playwright (`playwright-e2e-verify` skill or the available Playwright package) and report the outcome. For non-web applications, use the most appropriate test (unit/integration) or explain why it does not apply.
 - If a test cannot run in the environment, say so explicitly instead of claiming it "works".
+- **Never mix writing systems.** Do not insert Chinese, Cyrillic, Arabic or other non-Latin characters into an Italian or English reply. If you notice one, rewrite the sentence before sending.
