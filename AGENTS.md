@@ -18,3 +18,4 @@
 - **Verify before declaring done.** For a web app, run a real end-to-end test with Playwright (`playwright-e2e-verify` skill or the available Playwright package) and report the outcome. For non-web applications, use the most appropriate test (unit/integration) or explain why it does not apply.
 - If a test cannot run in the environment, say so explicitly instead of claiming it "works".
 - **Never mix writing systems.** Do not insert Chinese, Cyrillic, Arabic or other non-Latin characters into an Italian or English reply. If you notice one, rewrite the sentence before sending.
+- **Never repeat the same failing command.** If a tool call fails twice with the same error, stop, explain the error in one line, and change approach (or ask the user). Re-running an identical failing command is always wrong.
